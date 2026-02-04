@@ -1,194 +1,56 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>FridgeIQ | Smart Inventory</title>
-    
-    <script src="https://unpkg.com/aws-amplify@4.3.46/dist/aws-amplify.min.js"></script>
-    
-    <style>
-        :root {
-            --primary: #4facfe; --secondary: #00f2fe; --bg: #0f172a;
-            --card: rgba(30, 41, 59, 0.7); --text: #f8fafc;
-            --danger: #ef4444; --success: #22c55e; --warning: #f59e0b;
-        }
-
-        body {
-            font-family: 'Inter', sans-serif;
-            background: radial-gradient(circle at top right, #1e293b, #0f172a);
-            color: var(--text); margin: 0; padding: 20px; min-height: 100vh;
-        }
-
-        .container { max-width: 1200px; margin: 0 auto; }
-        header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 30px; border-bottom: 1px solid rgba(255,255,255,0.1); margin-bottom: 30px; }
-        h1 { font-weight: 800; background: linear-gradient(to right, var(--primary), var(--secondary)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; margin: 0; }
-        
-        .grid { display: grid; grid-template-columns: 350px 1fr; gap: 25px; }
-        .card { background: var(--card); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.1); border-radius: 16px; padding: 24px; }
-        
-        .inventory-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
-        .item-card { background: rgba(255,255,255,0.03); border-radius: 12px; padding: 18px; border: 1px solid rgba(255,255,255,0.05); }
-
-        .progress-container { background: rgba(255,255,255,0.1); border-radius: 10px; height: 8px; overflow: hidden; margin-top: 15px; }
-        .progress-bar { height: 100%; transition: width 0.5s ease; }
-
-        label { font-size: 11px; color: #94a3b8; font-weight: 600; text-transform: uppercase; display: block; margin-bottom: 4px; }
-        input { width: 100%; background: rgba(0,0,0,0.2); border: 1px solid rgba(255,255,255,0.1); padding: 10px; border-radius: 8px; color: white; margin-bottom: 12px; box-sizing: border-box; }
-        button { width: 100%; background: linear-gradient(to right, var(--primary), var(--secondary)); color: #0f172a; font-weight: 800; border: none; padding: 14px; border-radius: 8px; cursor: pointer; }
-
-        .status-badge { font-size: 10px; padding: 4px 10px; border-radius: 20px; text-transform: uppercase; font-weight: 700; }
-        .bg-success { background: rgba(34, 197, 94, 0.2); color: var(--success); }
-        .bg-danger { background: rgba(239, 68, 68, 0.2); color: var(--danger); }
-        .bg-warning { background: rgba(245, 158, 11, 0.2); color: var(--warning); }
-        .meta-info { font-size: 12px; color: #94a3b8; margin-top: 8px; }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FridgeIQ | Smart Inventory</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://sdk.amazonaws.com/js/aws-sdk-2.1030.0.min.js"></script>
 </head>
 <body>
-
-<div class="container">
+  <div class="container">
     <header>
-        <div>
-            <h1>FridgeIQ Dashboard</h1>
-            <p style="color: #94a3b8; margin: 5px 0 0;">Managed by AWS Amplify</p>
-        </div>
-        <div id="sync" style="font-size: 12px; color: #94a3b8;">Amplify Initializing...</div>
+      <div>
+        <h1>FridgeIQ Dashboard</h1>
+        <p class="subtitle">Unified Smart Inventory Management</p>
+      </div>
+      <nav>
+        <a href="index.html">Dashboard</a> |
+        <a href="history.html">History</a>
+      </nav>
+      <div id="sync" class="sync-status">Initializing...</div>
     </header>
 
     <div class="grid">
-        <div class="card">
-            <h3 style="margin-top:0">Stock Entry</h3>
-            <form id="simForm">
-                <label>Ingredient Name</label>
-                <input type="text" id="ingName" placeholder="e.g. Milk" required>
-                <label>Purchase Date</label>
-                <input type="date" id="purchaseDate" required>
-                <label>Expiry Date</label>
-                <input type="date" id="expiryDate" required>
-                <label>Current Weight (g)</label>
-                <input type="number" id="curWeight" value="500" required>
-                <label>Full Capacity (g)</label>
-                <input type="number" id="maxWeight" value="1000" required>
-                <button type="submit">Update Cloud</button>
-            </form>
-        </div>
+      <div class="card">
+        <h3>Stock Entry</h3>
+        <form id="simForm">
+          <label>Ingredient Name</label>
+          <input type="text" id="ingName" placeholder="e.g. Milk" required />
 
-        <div class="card">
-            <h3 style="margin-top:0">Live Inventory</h3>
-            <div id="inventoryContainer" class="inventory-grid"></div>
-        </div>
+          <label>Purchase Date</label>
+          <input type="date" id="purchaseDate" required />
+
+          <label>Expiry Date</label>
+          <input type="date" id="expiryDate" required />
+
+          <label>Current Weight (g)</label>
+          <input type="number" id="curWeight" value="500" required />
+
+          <label>Full Capacity (g)</label>
+          <input type="number" id="maxWeight" value="1000" required />
+
+          <button type="submit">Update Cloud</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h3>Live Inventory</h3>
+        <div id="inventoryContainer" class="inventory-grid"></div>
+      </div>
     </div>
-</div>
+  </div>
 
-<script>
-    const { Amplify, Auth, API } = aws_amplify;
-
-    // --- AMPLIFY CONFIGURATION ---
-    // These values are found in your amplify-exports.js after running 'amplify push'
-    // or manually configured via the Amplify Console.
-    Amplify.configure({
-        Auth: {
-            identityPoolId: 'ap-southeast-1:YOUR_IDENTITY_POOL_ID', 
-            region: 'ap-southeast-1',
-        },
-        Storage: {
-            AWSS3: {
-                bucket: 'YOUR_BUCKET_NAME',
-                region: 'ap-southeast-1',
-            }
-        }
-    });
-
-    // For DynamoDB specifically in a student project, we often use a custom helper
-    // since Amplify usually prefers AppSync (GraphQL). We'll use the AWS SDK 
-    // but fetch temporary credentials from Amplify Auth!
-    
-    const TABLE_NAME = 'FridgeIQ_Inventory';
-
-    async function getDynamoClient() {
-        const credentials = await Auth.currentCredentials();
-        return new AWS.DynamoDB.DocumentClient({
-            region: 'ap-southeast-1',
-            credentials: Auth.essentialCredentials(credentials)
-        });
-    }
-
-    async function refreshData() {
-        try {
-            const docClient = await getDynamoClient();
-            const data = await docClient.scan({ TableName: TABLE_NAME }).promise();
-            let items = data.Items;
-            
-            items.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
-            
-            const uniqueItems = {};
-            items.forEach(item => { if (!uniqueItems[item.ingredient]) uniqueItems[item.ingredient] = item; });
-
-            const container = document.getElementById('inventoryContainer');
-            container.innerHTML = '';
-            
-            Object.values(uniqueItems).forEach(item => {
-                const percent = Math.min(Math.max(parseFloat(item.percentage || 0), 0), 100).toFixed(0);
-                const isLow = item.status === 'LOW';
-                
-                const expDate = new Date(item.expiryDate);
-                const diffDays = Math.ceil((expDate - new Date()) / (1000 * 60 * 60 * 24));
-                
-                let expStatus = 'bg-success', expText = `Expires: ${item.expiryDate}`;
-                if (diffDays < 0) { expStatus = 'bg-danger'; expText = `EXPIRED!`; }
-                else if (diffDays <= 3) { expStatus = 'bg-warning'; expText = `Expiring Soon`; }
-
-                container.innerHTML += `
-                    <div class="item-card">
-                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-                            <span style="font-weight:700">${item.ingredient}</span>
-                            <span class="status-badge ${isLow ? 'bg-danger' : 'bg-success'}">${item.status}</span>
-                        </div>
-                        <div style="font-size: 28px; font-weight: 800;">${item.weight}g</div>
-                        <div class="meta-info">📅 Bought: ${item.purchaseDate}</div>
-                        <div class="meta-info"><span class="status-badge ${expStatus}">${expText}</span></div>
-                        <div class="progress-container">
-                            <div class="progress-bar" style="width: ${percent}%; background: ${isLow ? 'var(--danger)' : 'var(--primary)'}"></div>
-                        </div>
-                    </div>`;
-            });
-            document.getElementById('sync').innerText = 'Amplify Synced: ' + new Date().toLocaleTimeString();
-        } catch (err) {
-            document.getElementById('sync').innerText = 'Auth Error: Check Console';
-        }
-    }
-
-    document.getElementById('simForm').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const docClient = await getDynamoClient();
-        const weight = parseFloat(document.getElementById('curWeight').value);
-        const max = parseFloat(document.getElementById('maxWeight').value);
-        const percent = (weight / max) * 100;
-
-        const params = {
-            TableName: TABLE_NAME,
-            Item: {
-                ingredient: document.getElementById('ingName').value,
-                purchaseDate: document.getElementById('purchaseDate').value,
-                expiryDate: document.getElementById('expiryDate').value,
-                timestamp: new Date().toISOString(),
-                weight: weight,
-                percentage: percent,
-                status: percent < 20 ? "LOW" : "OK"
-            }
-        };
-
-        try {
-            await docClient.put(params).promise();
-            refreshData();
-            document.getElementById('ingName').value = '';
-        } catch (err) { alert(err.message); }
-    });
-
-    // Default dates
-    document.getElementById('purchaseDate').valueAsDate = new Date();
-    refreshData();
-    setInterval(refreshData, 15000);
-</script>
+  <script src="app.js"></script>
 </body>
 </html>

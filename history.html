@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FridgeIQ | History</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://sdk.amazonaws.com/js/aws-sdk-2.1030.0.min.js"></script>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Inventory History</h1>
+        <p class="subtitle">Track all past updates</p>
+      </div>
+      <nav>
+        <a href="index.html">Dashboard</a> |
+        <a href="history.html">History</a>
+      </nav>
+      <div id="sync" class="sync-status">Loading...</div>
+    </header>
+
+    <div class="card">
+      <h3>All Entries</h3>
+      <table class="history-table">
+        <thead>
+          <tr>
+            <th>Ingredient</th>
+            <th>Purchase Date</th>
+            <th>Expiry Date</th>
+            <th>Weight (g)</th>
+            <th>Status</th>
+            <th>Timestamp</th>
+          </tr>
+        </thead>
+        <tbody id="historyContainer"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script src="history.js"></script>
+</body>
+</html>
